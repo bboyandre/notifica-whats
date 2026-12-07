@@ -1,0 +1,27 @@
+{
+  "name": "notifica-whats",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d postgres",
+    "db:migrate": "npm run db:migrate -w api",
+    "admin:create": "npm run admin:create -w api",
+    "dev:api": "npm run start:dev -w api",
+    "dev:dashboard": "npm run dev -w dashboard",
+    "build": "npm run build --workspaces",
+    "lint": "npm run lint --workspaces",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "allowScripts": {
+    "argon2@0.45.2": true,
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "baileys": false,
+    "protobufjs": false
+  }
+}

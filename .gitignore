@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.next/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+apps/api/src/generated/
+.whatsapp-session/

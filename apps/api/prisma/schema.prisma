@@ -1,0 +1,93 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  admin
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  senhaHash String   @map("senha_hash")
+  role      Role     @default(admin)
+  ativo     Boolean  @default(true)
+  criadoEm  DateTime @default(now()) @map("criado_em")
+
+  @@map("users")
+}
+
+enum TipoContato {
+  bolsista
+  nao_bolsista
+}
+
+enum Publico {
+  todos
+  bolsistas
+  nao_bolsistas
+}
+
+model Contato {
+  id           Int         @id @default(autoincrement())
+  nome         String
+  /// Sempre em E.164 (+5511999999999).
+  telefone     String      @unique
+  endereco     String?
+  tipo         TipoContato
+  ativo        Boolean     @default(true)
+  /// Nulo = usa o padrão de `configuracoes`.
+  maxEnviosDia Int?        @map("max_envios_dia")
+  criadoEm     DateTime    @default(now()) @map("criado_em")
+  atualizadoEm DateTime    @updatedAt @map("atualizado_em")
+
+  @@index([nome])
+  @@map("contatos")
+}
+
+/// Linha única (id = 1).
+model Configuracao {
+  id                 Int    @id @default(1)
+  maxEnviosDiaPadrao Int    @default(1) @map("max_envios_dia_padrao")
+  fusoHorario        String @default("America/Sao_Paulo") @map("fuso_horario")
+  intervaloMinS      Int    @default(5) @map("intervalo_min_s")
+  intervaloMaxS      Int    @default(15) @map("intervalo_max_s")
+
+  @@map("configuracoes")
+}
+
+model Periodo {
+  id         Int        @id @default(autoincrement())
+  nome       String
+  dataInicio DateTime   @map("data_inicio") @db.Date
+  dataFim    DateTime   @map("data_fim") @db.Date
+  /// "HH:MM" no fuso configurado.
+  horaInicio String     @map("hora_inicio")
+  horaFim    String     @map("hora_fim")
+  /// 0 = domingo … 6 = sábado.
+  diasSemana Int[]      @map("dias_semana")
+  publico    Publico
+  ativo      Boolean    @default(false)
+  templates  Template[]
+
+  @@map("periodos")
+}
+
+model Template {
+  id        Int     @id @default(autoincrement())
+  periodoId Int     @map("periodo_id")
+  texto     String
+  ativo     Boolean @default(true)
+  periodo   Periodo @relation(fields: [periodoId], references: [id], onDelete: Cascade)
+
+  @@index([periodoId])
+  @@map("templates")
+}
